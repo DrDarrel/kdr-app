@@ -6,24 +6,33 @@
   <title>KDR App — Simple & Unbreakable</title>
   <style>
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background:#0b0f14; color:#e8edf3;}
-    header { padding: 16px; border-bottom: 1px solid #1f2937; display:flex; gap:12px; align-items:center;}
+    header { padding: 16px; border-bottom: 1px solid #1f2937; display:flex; gap:12px; align-items:center; justify-content:space-between;}
     header h1 { font-size: 18px; margin:0; }
+    .meta { font-size: 12px; color:#9ca3af; }
     .container { padding: 16px; max-width: 980px; margin: 0 auto; }
-    .controls { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+    .controls { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;}
     input, select { background:#111827; color:#e8edf3; border:1px solid #374151; border-radius:8px; padding:10px;}
-    .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap:12px;}
+    .count { font-size:12px; color:#9ca3af; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap:12px;}
     .card { background:#0f172a; border:1px solid #1f2937; border-radius:12px; padding:14px;}
     .badge { font-size:12px; padding:4px 8px; border-radius:999px; background:#1f2937; display:inline-block; margin-bottom:6px;}
-    .title { font-weight:600; margin:6px 0;}
-    .section { font-size:14px; line-height:1.5; margin:6px 0;}
+    .title { font-weight:700; margin:6px 0 8px 0; }
+    .section { font-size:14px; line-height:1.5; margin:10px 0;}
+    .label { font-size:12px; letter-spacing:.03em; text-transform:uppercase; color:#cbd5e1; margin-bottom:4px;}
+    .text { white-space:pre-wrap; }
     footer { padding: 12px; border-top: 1px solid #1f2937; text-align:center; font-size:12px; color:#9ca3af;}
     .error { background:#3f1d1d; border:1px solid #7f1d1d; padding:12px; border-radius:8px; }
   </style>
 </head>
 <body>
 <header>
-  <h1>KDR App — Simple & Unbreakable</h1>
+  <div>
+    <h1>KDR App — Simple & Unbreakable</h1>
+    <div class="meta">A / S / P • Single schema • Human-led</div>
+  </div>
+  <div class="meta" id="version"></div>
 </header>
+
 <div class="container">
   <div class="controls">
     <input id="search" placeholder="Search cards…" />
@@ -33,23 +42,35 @@
       <option value="S">S — Situation</option>
       <option value="P">P — Practice</option>
     </select>
+    <span class="count" id="count"></span>
   </div>
+
   <div id="app"></div>
 </div>
+
 <footer>
-  © KDR App v1 • Single schema • Human-led
+  © KDR App v1 • Designed for clarity, stability, and daily use
 </footer>
+
 <script>
+function esc(s){ return (s||"").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function section(label, value){
+  if(!value) return "";
+  return `<div class="section"><div class="label">${label}</div><div class="text">${esc(value)}</div></div>`;
+}
+
 async function load() {
   try {
-    const res = await fetch('cards.json');
+    const res = await fetch('cards.json', {cache:"no-store"});
     if (!res.ok) throw new Error('Failed to load cards.json');
     const data = await res.json();
     if (!Array.isArray(data)) throw new Error('cards.json must be an array');
     window.cards = data;
+    document.getElementById('version').textContent = `${data.length} cards loaded`;
     render();
   } catch (e) {
-    document.getElementById('app').innerHTML = '<div class="error">'+e.message+'</div>';
+    document.getElementById('app').innerHTML = '<div class="error">'+esc(e.message)+'</div>';
   }
 }
 
@@ -58,19 +79,23 @@ function render() {
   const t = document.getElementById('type').value;
   const app = document.getElementById('app');
   const items = (window.cards || []).filter(c =>
-    (!t || c.code.startsWith(t)) &&
+    (!t || (c.code||"").startsWith(t)) &&
     JSON.stringify(c).toLowerCase().includes(q)
   );
+  document.getElementById('count').textContent = `${items.length} shown`;
   app.innerHTML = '<div class="grid">' + items.map(card => `
     <div class="card">
-      <div class="badge">${card.code}</div>
-      <div class="title">${card.title}</div>
-      <div class="section"><strong>Anchor</strong><br>${card.anchor}</div>
-      <div class="section"><strong>Align</strong><br>${card.align}</div>
-      <div class="section"><strong>Act</strong><br>${card.act}</div>
-      <div class="section"><strong>Pray</strong><br>${card.pray}</div>
-      <div class="section"><strong>Evening Check-In</strong><br>${card.evening}</div>
-      <div class="section"><strong>Wise Supports</strong><br>${card.supports}</div>
+      <div class="badge">${esc(card.code)}</div>
+      <div class="title">${esc(card.title)}</div>
+      ${section("Narrative", card.narrative)}
+      ${section("Anchor", card.anchor)}
+      ${section("Align", card.align)}
+      ${section("Act", card.act)}
+      ${section("Advance", card.advance)}
+      ${section("Pray", card.pray)}
+      ${section("Evening Check-In", card.evening)}
+      ${section("Wise Supports", card.supports)}
+      ${section("Cross-References", card.crossrefs)}
     </div>`).join('') + '</div>';
 }
 
