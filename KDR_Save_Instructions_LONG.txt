@@ -1,0 +1,9 @@
+Downloading the KDR App (No App Store Required)
+
+The KDR App is a web-based tool designed for stability and daily use. You can save it to your phone or computer so it opens like an app:
+
+- iPhone / iPad (Safari): Tap Share → Add to Home Screen.
+- Android (Chrome): Tap the menu (⋮) → Add to Home screen or Install app.
+- Desktop (Chrome/Edge): Use the Install icon in the address bar (if shown) or bookmark/pin the page.
+
+This approach preserves human authority and keeps the tool dependable across devices.

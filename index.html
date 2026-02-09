@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KDR App — Simple & Unbreakable</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background:#0b0f14; color:#e8edf3;}
     header { padding: 16px; border-bottom: 1px solid #1f2937; display:flex; gap:12px; align-items:center; justify-content:space-between;}
@@ -22,6 +24,17 @@
     .text { white-space:pre-wrap; }
     footer { padding: 12px; border-top: 1px solid #1f2937; text-align:center; font-size:12px; color:#9ca3af;}
     .error { background:#3f1d1d; border:1px solid #7f1d1d; padding:12px; border-radius:8px; }
+  
+    .installbar{background:#111827;border-bottom:1px solid #1f2937;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;}
+    .installbar .msg{font-size:13px;color:#e8edf3;}
+    .installbar button{background:#0f172a;color:#e8edf3;border:1px solid #374151;border-radius:10px;padding:8px 10px;cursor:pointer;}
+    .installbar .actions{display:flex;gap:8px;align-items:center;}
+    .modalback{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:50;}
+    .modal{max-width:720px;width:100%;background:#0f172a;border:1px solid #1f2937;border-radius:14px;padding:16px;}
+    .modal h2{margin:0 0 10px 0;font-size:16px;}
+    .modal p{margin:10px 0;line-height:1.5;color:#e8edf3;}
+    .modal .close{float:right;background:#111827;}
+
   </style>
 </head>
 <body>
@@ -30,8 +43,15 @@
     <h1>KDR App — Simple & Unbreakable</h1>
     <div class="meta">A / S / P • Single schema • Human-led</div>
   </div>
-  <div class="meta" id="version"></div>
+  <div class="actions"><button id="saveBtn" style="background:#111827;color:#e8edf3;border:1px solid #374151;border-radius:10px;padding:8px 10px;cursor:pointer;">Save / Add to Home Screen</button><div class="meta" id="version"></div></div>
 </header>
+<div class="installbar" id="installBar" style="display:none;">
+  <div class="msg" id="installMsg">Save this app to your device for quick access.</div>
+  <div class="actions">
+    <button id="howBtn">How</button>
+    <button id="hideBtn">Dismiss</button>
+  </div>
+</div>
 
 <div class="container">
   <div class="controls">
@@ -46,6 +66,18 @@
   </div>
 
   <div id="app"></div>
+</div>
+
+
+<div class="modalback" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="close" id="closeModal">Close</button>
+    <h2 id="modalTitle">How to save the KDR App</h2>
+    <p><strong>iPhone / iPad (Safari):</strong> Tap the <em>Share</em> icon, then choose <em>Add to Home Screen</em>.</p>
+    <p><strong>Android (Chrome):</strong> Tap the menu (⋮), then choose <em>Add to Home screen</em> or <em>Install app</em>.</p>
+    <p><strong>Desktop (Chrome/Edge):</strong> Use the Install icon in the address bar if shown, or bookmark/pin this page.</p>
+    <p><strong>Note:</strong> This app is intentionally designed to be stable and human-led. You do not need an app store install to use it like an app.</p>
+  </div>
 </div>
 
 <footer>
@@ -102,6 +134,49 @@ function render() {
 document.getElementById('search').addEventListener('input', render);
 document.getElementById('type').addEventListener('change', render);
 load();
+
+// ---- Install / Save helpers (Simple & Unbreakable) ----
+let deferredPrompt = null;
+const installBar = document.getElementById('installBar');
+const howBtn = document.getElementById('howBtn');
+const hideBtn = document.getElementById('hideBtn');
+const saveBtn = document.getElementById('saveBtn');
+const modalBack = document.getElementById('modalBack');
+const closeModal = document.getElementById('closeModal');
+
+function showModal(){ modalBack.style.display='flex'; }
+function hideModal(){ modalBack.style.display='none'; }
+
+howBtn.addEventListener('click', showModal);
+saveBtn.addEventListener('click', () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+  } else {
+    showModal();
+  }
+});
+hideBtn.addEventListener('click', () => {
+  installBar.style.display='none';
+  localStorage.setItem('kdr_install_dismissed','1');
+});
+closeModal.addEventListener('click', hideModal);
+modalBack.addEventListener('click', (e)=>{ if(e.target===modalBack) hideModal(); });
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (localStorage.getItem('kdr_install_dismissed') !== '1') {
+    installBar.style.display='flex';
+  }
+});
+
+window.addEventListener('load', () => {
+  const dismissed = localStorage.getItem('kdr_install_dismissed') === '1';
+  if (!dismissed && !deferredPrompt) {
+    installBar.style.display='flex';
+  }
+});
+
 </script>
 </body>
 </html>
